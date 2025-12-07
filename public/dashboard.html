@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>İş Takip Dashboard</title>
+  <link rel="icon" type="image/png" href="/wp-content/uploads/2022/08/cira3-3-150x150.png" />
+  <link rel="stylesheet" href="src/styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Toastify -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js" defer></script>
+
+  <!-- App -->
+  <script defer src="js/app.js"></script>
+</head>
+
+<body class="flex flex-col min-h-screen bg-black text-white font-sans">
+<!-- Loading ekranı -->
+<div id="loadingOverlay" style="position:fixed; inset:0; background:#000000; display:flex; align-items:center; justify-content:center; z-index:9999; color:#251AFF; font-weight:bold; font-size:1.5rem;">
+  Yükleniyor...
+</div>
+
+<!-- Üst Menü -->
+<div class="fixed top-4 right-4 flex items-center gap-3 z-50">
+  <button onclick="openClearConfirmModal()"
+          class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded shadow transition duration-300">
+    Tüm İşleri Temizle
+  </button>
+    <button onclick="window.location.href='price_calculator.html'"
+        class="bg-[#251AFF] hover:bg-[#3c3cff] text-white font-semibold py-2 px-4 rounded shadow transition duration-300">
+  Ücret Hesaplama
+</button>
+
+  <!-- Çöp Kutusu Toggle -->
+  <label class="flex items-center gap-2 cursor-pointer select-none transition-all">
+    <div class="relative w-14 h-8">
+      <input type="checkbox" id="toggleTrash" class="sr-only peer" onchange="toggleTrashVisibility()" />
+      <div class="absolute w-full h-full rounded-full bg-gray-600 peer-checked:bg-[#251AFF] transition-colors duration-300"></div>
+      <div class="absolute top-1 left-1 w-6 h-6 bg-white rounded-full shadow-md transition-transform duration-300 peer-checked:translate-x-6 z-10"></div>
+    </div>
+    <span class="flex items-center gap-1 text-white font-medium">Çöp Kutusu</span>
+  </label>
+</div>
+
+<!-- Başlık -->
+<header class="text-center mt-10 animate-fadeInDown">
+  <h1 class="text-2xl md:text-3xl font-extrabold text-white drop-shadow-lg tracking-wide">
+    İŞ TAKİP PANELİ
+  </h1>
+</header>
+<div class="container mx-auto px-4 py-8 flex-grow">
+<!-- Kim Önde -->
+<div class="flex flex-col items-center mb-2 px-4">
+  <div class="bg-[#0a0a0a] border border-[#251AFF] rounded-lg px-6 py-4 text-center w-full md:w-1/2 shadow-lg">
+    <h2 class="text-2xl font-bold text-[#251AFF]">Kim Önde?</h2>
+    <p id="priceDifference" class="text-xl mt-2 glow-text">Hesaplanıyor...</p>
+
+    <div class="w-full bg-gray-800 h-5 rounded mt-4 mb-2 relative overflow-hidden flex items-center">
+      <span id="fatihPercentText" class="absolute left-2 text-xs text-white font-bold z-10"></span>
+      <span id="kubraPercentText" class="absolute right-2 text-xs text-white font-bold z-10"></span>
+      <div id="fatihBar" class="bg-[#251AFF] h-full transition-all duration-500"></div>
+      <div id="kubraBar" class="bg-white-500 h-full transition-all duration-500"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Kullanıcı Kartları -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 px-4 mt-5">
+  <div id="userFatihCard" class="h-[60vh] flex flex-col bg-[#0a0a0a] border border-gray-700 rounded-lg p-6 shadow transition duration-300 hover:shadow-lg hover:border-[#251AFF]">
+    <div class=" flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold text-[#251AFF]">Fatih</h2>
+      <button onclick="openModal(1)" class="bg-[#251AFF] text-white px-3 py-1 rounded hover:bg-[#3c3cff] transition">+ İş Ekle</button>
+    </div>
+    <div id="listFatih" class="overflow-y-auto flex-1 scrollable-list"></div>
+    <p id="totalFatih" class="mt-4 font-bold text-white text-center"></p>
+  </div>
+
+  <div id="userKubraCard" class="h-[60vh] flex flex-col bg-[#0a0a0a] border border-gray-700 rounded-lg p-6 shadow transition duration-300 hover:shadow-lg hover:border-[#251AFF]">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold text-[#251AFF]">Kübra</h2>
+      <button onclick="openModal(2)" class="bg-[#251AFF] text-white px-3 py-1 rounded hover:bg-[#3c3cff] transition">+ İş Ekle</button>
+    </div>
+    <div id="listKubra" class="overflow-y-auto flex-1 scrollable-list"></div>
+    <p id="totalKubra" class="mt-4 font-bold text-white text-center"></p>
+  </div>
+</div>
+
+<!-- Çöp Kutusu -->
+<div id="trashSection" class="container mx-auto px-4 py-8 hidden">
+  <h2 class="text-2xl font-bold text-[#FF4444] text-center mb-6">Çöp Kutusu</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-[#1a1a1a] border border-red-500 rounded-lg p-6 transition-all duration-300">
+      <h3 class="text-lg font-semibold text-red-400 mb-4">Fatih - Silinen İşler</h3>
+      <div id="deletedJobsListFatih" class="scrollable-list"></div>
+    </div>
+    <div class="bg-[#1a1a1a] border border-red-500 rounded-lg p-6 transition-all duration-300">
+      <h3 class="text-lg font-semibold text-red-400 mb-4">Kübra - Silinen İşler</h3>
+      <div id="deletedJobsListKubra" class="scrollable-list"></div>
+    </div>
+<div class="text-center mt-6 flex justify-center gap-4">
+  <button onclick="restoreAllDeletedJobs()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition">
+    Çöp Kutusundaki Tüm İşleri Geri Getir
+  </button>
+</div>
+
+
+  <div class="text-center mt-6">
+    <button onclick="showTrashConfirmModal()" class="bg-red-600 text-white px-6 py-2 rounded hover:bg-red-700 transition">Çöp Kutusunu Temizle</button>
+  </div>
+</div>
+
+</div>
+
+<!-- Modal -->
+<div id="modal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50">
+  <form id="jobForm" class="bg-[#0f0f0f] border border-[#251AFF] p-6 rounded-lg shadow-xl w-11/12 max-w-md text-white animate-fadeIn">
+    <h3 class="text-lg font-semibold text-[#251AFF] mb-4">İş Bilgileri</h3>
+    <input type="hidden" id="modalUserId">
+    <input type="hidden" id="editJobId">
+
+    <label class="block mb-3">
+      <span class="block text-sm mb-1">İş Türü</span>
+      <select id="predefined" class="w-full bg-black border border-gray-700 p-2 rounded text-white">
+        <option>Yükleniyor...</option>
+      </select>
+    </label>
+
+    <label class="block mb-3">
+      <span class="block text-sm mb-1">Açıklama</span>
+      <textarea id="description" class="w-full bg-black border border-gray-700 p-2 rounded text-white"></textarea>
+    </label>
+
+    <label class="block mb-3">
+      <span class="block text-sm mb-1">Fiyat</span>
+      <input type="number" id="price" class="w-full bg-black border border-gray-700 p-2 rounded text-white" />
+    </label>
+
+    <div class="flex justify-end gap-3 mt-4">
+      <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-600 rounded hover:bg-gray-700 transition">İptal</button>
+      <button type="submit" class="px-4 py-2 bg-[#251AFF] text-white rounded hover:opacity-90 transition">Kaydet</button>
+    </div>
+  </form>
+</div>
+<!-- Arama Butonu -->
+<div class="fixed top-4 left-4 z-50">
+  <button onclick="openSearchModal()" class="bg-[#251AFF] hover:bg-[#3c3cff] text-white font-semibold py-2 px-4 rounded shadow transition duration-300">
+    Arama
+  </button>
+</div>
+
+<!-- Arama Modal -->
+<div id="searchModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center hidden z-50">
+  <div class="bg-[#0f0f0f] text-white p-6 rounded-lg border border-[#251AFF] shadow-xl w-11/12 max-w-md" style="max-height: 70vh;">
+    <h3 class="text-lg font-semibold text-[#251AFF] mb-4">İş Arama</h3>
+    <input type="text" id="searchInput" class="w-full bg-black border border-gray-700 p-2 rounded text-white" placeholder="İş açıklamasını ara..." />
+
+    <!-- Arama Sonuçları -->
+    <div id="searchResults" class="mt-4 overflow-y-auto max-h-[50vh]"></div>
+
+    <div class="flex justify-end gap-3 mt-4">
+      <!-- İptal butonu -->
+      <button onclick="closeSearchModal()" class="px-4 py-2 bg-gray-600 rounded hover:bg-gray-700 transition">İptal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Temizlik Onay Modali -->
+<div id="clearConfirmModal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 flex items-center justify-center">
+  <div class="bg-[#0f0f0f] text-white p-6 rounded-lg border border-red-500 w-full max-w-sm text-center shadow-xl">
+    <h2 class="text-lg font-semibold text-red-400 mb-4">Temizlik İşlemi</h2>
+    <p class="mb-4">Mevcut işler temizlenerek fark korunacak. Bu işlem geri alınamaz</p>
+    <div class="flex justify-center gap-4">
+      <button onclick="confirmClearDelete()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white">Temizle</button>
+      <button onclick="closeClearConfirmModal()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded text-white">Vazgeç</button>
+    </div>
+  </div>
+</div>
+
+<!-- Silme Onay Modali -->
+<div id="trashConfirmModal" class="fixed inset-0 bg-black bg-opacity-60 hidden z-50 flex items-center justify-center">
+  <div class="bg-[#0f0f0f] text-white p-6 rounded-lg border border-red-500 w-full max-w-sm text-center shadow-xl">
+    <h2 class="text-lg font-semibold text-red-400 mb-4">Emin misin?</h2>
+    <p class="mb-4">Çöp kutusu tamamen silinecek. Bu işlem geri alınamaz.</p>
+    <div class="flex justify-center gap-4">
+      <button onclick="confirmTrashDelete()" class="bg-red-600 hover:bg-red-700 px-4 py-2 rounded text-white">Evet, Sil</button>
+      <button onclick="closeTrashConfirmModal()" class="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded text-white">Vazgeç</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sağ Tık Menüsü -->
+<div id="contextMenu" class="hidden absolute bg-[#2a2a2a] border border-[#251AFF] rounded shadow z-50 text-sm text-white animate-fadeIn">
+  <div id="ctx-edit" class="px-4 py-2 cursor-pointer hover:bg-[#251AFF]">İşi Düzenle</div>
+  <div id="ctx-delete" class="px-4 py-2 cursor-pointer hover:bg-[#251AFF]">İşi Sil</div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-black text-center text-gray-500 text-sm border-t border-gray-700 py-4 mt-auto">
+  <p>© 2025 CiraWorks | Tüm hakları saklıdır.</p>
+</footer>
+
+</body>
+</html>

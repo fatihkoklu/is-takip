@@ -1,0 +1,171 @@
+/* Scrollable alan için sadece dikey kaydırma aktif, scrollbar gizlendi */
+#listFatih, #listKubra, #deletedJobsListFatih, #deletedJobsListKubra {
+  max-height: 600px;
+  overflow-y: scroll;  /* Sadece dikey kaydırma aktif */
+  overflow-x: hidden;  /* Yatay kaydırmayı engelle */
+  padding-right: 10px;
+}
+
+/* Webkit tarayıcılar için scroll bar'ı gizleme */
+#listFatih::-webkit-scrollbar,
+#listKubra::-webkit-scrollbar,
+#deletedJobsListFatih::-webkit-scrollbar,
+#deletedJobsListKubra::-webkit-scrollbar {
+  width: 0px;  /* Scrollbar genişliğini sıfırlayarak gizler */
+  background: transparent;  /* Scrollbar arka planını şeffaf yapar */
+}
+
+/* Scrollbar üzerinde kaydırma oluyorsa bile, görsel olarak kaydırma gizlenmiş olur */
+#listFatih::-webkit-scrollbar-thumb,
+#listKubra::-webkit-scrollbar-thumb,
+#deletedJobsListFatih::-webkit-scrollbar-thumb,
+#deletedJobsListKubra::-webkit-scrollbar-thumb {
+  background: transparent;  /* Scrollbar'ın kaydırma kısmını da gizler */
+}
+
+
+@keyframes neonPulse {
+  0%, 100% {
+    box-shadow: 0 0 8px #251AFF, 0 0 16px #251AFF, 0 0 24px #251AFF;
+  }
+  50% {
+    box-shadow: 0 0 16px #251AFF, 0 0 32px #251AFF, 0 0 48px #251AFF;
+  }
+}
+
+.glow-neon {
+  animation: neonPulse 3s ease-in-out infinite;
+  border: 2px solid #251AFF;
+  border-radius: 10px;
+}
+
+@keyframes fadeInDown {
+  0% { opacity: 0; transform: translateY(-20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeInDown {
+  animation: fadeInDown 0.2s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fadeIn {
+  animation: fadeIn .3s ease-in forwards;
+}
+/* === Search Modal Overlay === */
+#searchModal {
+  background-color: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(6px);
+  z-index: 9999;
+}
+
+/* === Search Modal Box === */
+#searchModal .modal-content {
+  max-height: 70vh;
+  width: 90%;
+  max-width: 800px;
+  overflow-y: auto;
+  background-color: #111;
+  border: 2px solid #251AFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 0 30px rgba(37, 26, 255, 0.3);
+  animation: fadeInModal 0.3s ease-in-out;
+}
+
+/* === Modal Animation === */
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Modal Arka Plan === */
+#searchModal {
+  background-color: rgba(0, 0, 0, 0.85); /* Koyu arkaplan */
+  backdrop-filter: blur(6px); /* Arka plan bulanıklığı */
+  z-index: 9999; /* Yüksek z-index */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeInModal 0.3s ease-in-out;
+}
+
+/* === Modal İçerik (Search Results) === */
+#searchModal .modal-content {
+  max-height: 70vh; /* Yüksekliği sınırlayalım */
+  width: 90%;
+  max-width: 800px;
+  overflow-y: auto;
+  background-color: #111;
+  border: 2px solid #251AFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 0 30px rgba(37, 26, 255, 0.3); /* Glow efekti */
+  animation: fadeInModal 0.3s ease-in-out;
+}
+
+#searchModal.hidden {
+  display: none !important;
+}
+
+
+/* === Modal Fade-in Efekti === */
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Modal Arka Plan === */
+#searchModal {
+  background-color: rgba(0, 0, 0, 0.85); /* Koyu arkaplan */
+  backdrop-filter: blur(6px); /* Arka plan bulanıklığı */
+  z-index: 9999; /* Yüksek z-index */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeInModal 0.3s ease-in-out;
+}
+
+/* === Modal İçerik (Search Results) === */
+#searchModal .modal-content {
+  max-height: 70vh; /* Yüksekliği sınırlayalım */
+  width: 90%;
+  max-width: 800px;
+  overflow-y: auto;
+  background-color: #111;
+  border: 2px solid #251AFF;
+  border-radius: 12px;
+  padding: 20px;
+  color: #fff;
+  box-shadow: 0 0 30px rgba(37, 26, 255, 0.3); /* Glow efekti */
+  animation: fadeInModal 0.3s ease-in-out;
+}
+
+/* === Modal Fade-in Efekti === */
+@keyframes fadeInModal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
